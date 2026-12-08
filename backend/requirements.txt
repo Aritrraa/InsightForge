@@ -1,0 +1,62 @@
+# Core Framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart>=0.0.20
+python-dotenv==1.0.1
+
+# Database
+sqlalchemy==2.0.30
+alembic==1.13.1
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# File Processing
+pandas==2.2.2
+openpyxl==3.1.2
+pymupdf==1.24.3
+python-docx==1.1.2
+xlrd==2.0.1
+
+# ML - Forecasting
+# prophet removed: not default model, xgboost fallback already exists,
+# prophet pulls ~500MB of C++/Stan/torch transitive deps
+xgboost==2.0.3
+scikit-learn==1.4.2
+
+# ML - Sentiment
+# Moved to Groq LLM API to save RAM on free-tier
+
+# ML - Anomaly
+# scipy removed: never imported directly, scikit-learn pulls it transitively
+numpy==1.26.4
+
+# GenAI / RAG
+langchain==0.2.1
+langchain-community==0.2.1
+langchain-google-genai==1.0.5
+langchain-groq==0.1.4
+chromadb==0.5.0
+langgraph==0.1.1
+
+# Reports
+reportlab==4.1.0
+python-pptx==0.6.23
+
+# Visualization
+plotly==5.22.0
+matplotlib==3.9.0
+
+# Utils
+pydantic>=2.7.4
+pydantic-settings==2.2.1
+httpx==0.27.0
+aiofiles==23.2.1
+cryptography>=44.0.0
+slowapi==0.1.9
+tenacity==8.3.0
+asgi-correlation-id==4.3.1
+aiosqlite==0.20.0

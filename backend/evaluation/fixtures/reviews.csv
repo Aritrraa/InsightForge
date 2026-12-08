@@ -1,0 +1,31 @@
+id,text,sentiment
+1,"Absolutely fantastic product, exceeded all my expectations!",POSITIVE
+2,"Customer service was brilliant, friendly, and solved my problem immediately.",POSITIVE
+3,Top quality build and seamless experience from day one.,POSITIVE
+4,Highly recommend this to everyone looking for reliable analytics.,POSITIVE
+5,"Super fast shipping, beautiful packaging, and works like a charm.",POSITIVE
+6,The latest software update made everything noticeably smoother and faster.,POSITIVE
+7,Outstanding value for money. Very satisfied with this purchase.,POSITIVE
+8,"Love the intuitive interface, saving our team hours every week.",POSITIVE
+9,Five stars! The best solution we have tried in this category.,POSITIVE
+10,"Remarkable accuracy and clean design, very impressed.",POSITIVE
+11,"Terrible build quality, broke after just two days of normal use.",NEGATIVE
+12,"Customer support was unhelpful, rude, and ignored my refund request.",NEGATIVE
+13,Extremely disappointing experience. Overpriced and underdelivers.,NEGATIVE
+14,"Constant crashes, data loss, and zero stability. Avoid at all costs.",NEGATIVE
+15,The delivery was two weeks late and the package arrived damaged.,NEGATIVE
+16,"Documentation is full of errors, nothing worked as advertised.",NEGATIVE
+17,Horrible lag and frustrating UI. Regret spending money on this.,NEGATIVE
+18,Hidden fees and unexpected subscription charges. Very dishonest.,NEGATIVE
+19,Completely broken update rendered the device unusable.,NEGATIVE
+20,Fails under even light load. Absolute waste of time and budget.,NEGATIVE
+21,The product arrived on Tuesday as scheduled in a standard brown box.,NEUTRAL
+22,It includes three cables and an instruction booklet in four languages.,NEUTRAL
+23,The device operates at 220 volts and weighs approximately 450 grams.,NEUTRAL
+24,"The package contains the unit, warranty card, and a mounting bracket.",NEUTRAL
+25,The software version installed by default is 2.4.1.,NEUTRAL
+26,We ran the test batch on a sample of 500 records.,NEUTRAL
+27,The office was open between 9 AM and 5 PM on weekdays.,NEUTRAL
+28,Battery life is listed as 8 hours according to the manufacturer specifications.,NEUTRAL
+29,The dimensions are 15 cm by 10 cm by 3 cm.,NEUTRAL
+30,Item was received and stored in inventory room B.,NEUTRAL

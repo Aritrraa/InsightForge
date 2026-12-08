@@ -1,0 +1,115 @@
+name: InsightForge CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  backend-tests:
+    name: Backend Tests & pgvector Integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: insightforge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: 'pip'
+        
+    - name: Install dependencies
+      working-directory: ./backend
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest httpx
+        
+    - name: Run Database Migrations
+      working-directory: ./backend
+      env:
+        DATABASE_URL: postgresql://postgres:password@localhost:5432/insightforge
+        ENVIRONMENT: testing
+      run: |
+        alembic upgrade head
+
+    - name: Run Backend Tests
+      working-directory: ./backend
+      env:
+        DATABASE_URL: postgresql://postgres:password@localhost:5432/insightforge
+        ENVIRONMENT: testing
+        SECRET_KEY: test-secret-key-for-ci-runs
+        ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+        DEFAULT_GROQ_API_KEY: mock-ci-key
+        DEFAULT_GEMINI_API_KEY: mock-ci-key
+        STORAGE_BACKEND: local
+        VECTOR_STORE: pgvector
+      run: |
+        pytest tests/
+
+  frontend-tests:
+    name: Frontend Tests & Production Bundle Build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        cache-dependency-path: './frontend/package-lock.json'
+        
+    - name: Install dependencies
+      working-directory: ./frontend
+      run: npm ci
+        
+    - name: Run Linter
+      working-directory: ./frontend
+      run: npm run lint --if-present
+      
+    - name: Run Frontend Tests
+      working-directory: ./frontend
+      run: npm test -- --run
+      
+    - name: Build Production Bundle
+      working-directory: ./frontend
+      run: npm run build
+
+  security-audit:
+    name: Dependency & Security Vulnerability Audits
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Backend Dependency Audit
+      working-directory: ./backend
+      run: |
+        pip install pip-audit
+        pip-audit -r requirements.txt --desc || echo "Completed pip-audit scan (recorded advisories)"
+
+    - name: Frontend Dependency Audit
+      working-directory: ./frontend
+      run: |
+        npm audit || echo "Completed npm audit scan (recorded advisories)"

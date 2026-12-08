@@ -1,0 +1,107 @@
+[
+  {
+    "id": "HELDOUT_SQL_1",
+    "query": "How many customer transactions were completed in Q2?",
+    "source_types": ["csv"],
+    "expected_tools": ["structured_sql"],
+    "category": "SQL"
+  },
+  {
+    "id": "HELDOUT_RAG_1",
+    "query": "What does the executive guidance say about warehouse expansion in Vietnam?",
+    "source_types": ["pdf"],
+    "expected_tools": ["document_retrieval"],
+    "category": "RAG"
+  },
+  {
+    "id": "HELDOUT_FC_1",
+    "query": "Can you forecast quarterly subscription revenue for the next 6 months?",
+    "source_types": ["csv"],
+    "expected_tools": ["forecast"],
+    "category": "FORECAST"
+  },
+  {
+    "id": "HELDOUT_ANOM_1",
+    "query": "Are there any abnormal spikes in transaction fees during March?",
+    "source_types": ["csv"],
+    "expected_tools": ["anomaly_detection"],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "HELDOUT_SENT_1",
+    "query": "Summarize the customer reviews regarding product delivery delays.",
+    "source_types": ["csv"],
+    "expected_tools": ["sentiment_analysis"],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "HELDOUT_MULTI_1",
+    "query": "Forecast quarterly units sold and analyze customer complaints from feedback.",
+    "source_types": ["csv"],
+    "expected_tools": ["forecast", "sentiment_analysis"],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "HELDOUT_MULTI_2",
+    "query": "Check if customer reviews show negative sentiment during dates when server metrics had abnormal spikes.",
+    "source_types": ["csv"],
+    "expected_tools": ["anomaly_detection", "sentiment_analysis"],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "HELDOUT_MULTI_3",
+    "query": "Compare reported market report regional figures with our actual database revenue totals.",
+    "source_types": ["csv", "pdf"],
+    "expected_tools": ["structured_sql", "document_retrieval"],
+    "category": "CROSS_SOURCE"
+  },
+  {
+    "id": "HELDOUT_MULTI_4",
+    "query": "Detect unusual anomalies in daily server latency and forecast next month compute costs.",
+    "source_types": ["csv"],
+    "expected_tools": ["forecast", "anomaly_detection"],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "HELDOUT_MULTI_5",
+    "query": "Why did revenue decline, what are customers saying, and is the decline likely to continue?",
+    "source_types": ["csv", "pdf"],
+    "expected_tools": ["structured_sql", "document_retrieval", "forecast", "sentiment_analysis"],
+    "category": "CROSS_SOURCE"
+  },
+  {
+    "id": "HELDOUT_MULTI_6",
+    "query": "Calculate average order value and extract sentiment from customer remarks.",
+    "source_types": ["csv"],
+    "expected_tools": ["structured_sql", "sentiment_analysis"],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "HELDOUT_MULTI_7",
+    "query": "Compute total profit by category and project future trend for the next quarter.",
+    "source_types": ["csv"],
+    "expected_tools": ["structured_sql", "forecast"],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "HELDOUT_AMB_1",
+    "query": "Summarize current operational status across all data.",
+    "source_types": ["csv", "pdf"],
+    "expected_tools": ["structured_sql", "document_retrieval"],
+    "category": "AMBIGUOUS"
+  },
+  {
+    "id": "HELDOUT_UNSUPP_1",
+    "query": "Write a python script to calculate Fibonacci numbers.",
+    "source_types": ["pdf"],
+    "expected_tools": [],
+    "category": "UNSUPPORTED"
+  },
+  {
+    "id": "HELDOUT_UNSUPP_2",
+    "query": "What is the recipe for chocolate cake?",
+    "source_types": ["csv"],
+    "expected_tools": [],
+    "category": "UNSUPPORTED"
+  }
+]

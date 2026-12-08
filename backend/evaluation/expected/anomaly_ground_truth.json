@@ -1,0 +1,11 @@
+{
+  "total_records": 100,
+  "anomaly_indices": [
+    15,
+    38,
+    62,
+    79,
+    94
+  ],
+  "anomaly_count": 5
+}

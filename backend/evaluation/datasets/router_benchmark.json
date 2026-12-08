@@ -1,0 +1,390 @@
+[
+  {
+    "id": "RAG_1",
+    "query": "What were the primary supply chain disruptions mentioned in the market report?",
+    "source_types": [
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval"
+    ],
+    "category": "RAG"
+  },
+  {
+    "id": "RAG_2",
+    "query": "According to the corporate report, what is the customer churn rate in mid-market accounts?",
+    "source_types": [
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval"
+    ],
+    "category": "RAG"
+  },
+  {
+    "id": "RAG_3",
+    "query": "Summarize the competitive threat posed by Apex Systems.",
+    "source_types": [
+      "docx"
+    ],
+    "expected_tools": [
+      "document_retrieval"
+    ],
+    "category": "RAG"
+  },
+  {
+    "id": "RAG_4",
+    "query": "What are the revenue figures reported for the European division?",
+    "source_types": [
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval"
+    ],
+    "category": "RAG"
+  },
+  {
+    "id": "RAG_5",
+    "query": "What is the capital expenditure budget outlined in the executive guidance?",
+    "source_types": [
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval"
+    ],
+    "category": "RAG"
+  },
+  {
+    "id": "SQL_1",
+    "query": "What was the total revenue across all regions in the sales dataset?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "SQL"
+  },
+  {
+    "id": "SQL_2",
+    "query": "Which product line generated the highest total profit?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "SQL"
+  },
+  {
+    "id": "SQL_3",
+    "query": "Calculate the average units sold per transaction for the North region.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "SQL"
+  },
+  {
+    "id": "SQL_4",
+    "query": "How many days had daily revenue exceeding 1500 dollars?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "SQL"
+  },
+  {
+    "id": "SQL_5",
+    "query": "List the top 5 dates with the highest profit.",
+    "source_types": [
+      "excel"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "SQL"
+  },
+  {
+    "id": "FC_1",
+    "query": "Forecast revenue for the next 14 days based on historical sales.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "forecast"
+    ],
+    "category": "FORECAST"
+  },
+  {
+    "id": "FC_2",
+    "query": "Predict next month sales trajectory using time series data.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "forecast"
+    ],
+    "category": "FORECAST"
+  },
+  {
+    "id": "FC_3",
+    "query": "Can you forecast future profit trends for our electronics department?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "forecast"
+    ],
+    "category": "FORECAST"
+  },
+  {
+    "id": "FC_4",
+    "query": "Generate a 30-day forward projection of expected daily unit volume.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "forecast"
+    ],
+    "category": "FORECAST"
+  },
+  {
+    "id": "FC_5",
+    "query": "Predict future demand for the upcoming quarter.",
+    "source_types": [
+      "excel"
+    ],
+    "expected_tools": [
+      "forecast"
+    ],
+    "category": "FORECAST"
+  },
+  {
+    "id": "ANOM_1",
+    "query": "Identify unusual anomalies and outlier spikes in our server latency metrics.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "anomaly_detection"
+    ],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "ANOM_2",
+    "query": "Are there any weird outlier days in revenue or cost?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "anomaly_detection"
+    ],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "ANOM_3",
+    "query": "Detect anomaly records where error rate spiked significantly.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "anomaly_detection"
+    ],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "ANOM_4",
+    "query": "Find outliers in daily transactions.",
+    "source_types": [
+      "excel"
+    ],
+    "expected_tools": [
+      "anomaly_detection"
+    ],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "ANOM_5",
+    "query": "Which records deviate unusually from normal operational thresholds?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "anomaly_detection"
+    ],
+    "category": "ANOMALY"
+  },
+  {
+    "id": "SENT_1",
+    "query": "What is the customer sentiment across our product reviews?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis"
+    ],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "SENT_2",
+    "query": "Analyze customer reviews to see what percentage are positive vs negative.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis"
+    ],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "SENT_3",
+    "query": "Summarize customer complaints and negative feedback in the dataset.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis"
+    ],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "SENT_4",
+    "query": "Evaluate sentiment breakdown of client remarks.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis"
+    ],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "SENT_5",
+    "query": "Are users feeling positive or negative about our latest release?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis"
+    ],
+    "category": "SENTIMENT"
+  },
+  {
+    "id": "MULTI_1",
+    "query": "Why did revenue decline according to the report, and what do customer reviews say?",
+    "source_types": [
+      "csv",
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval",
+      "sentiment_analysis"
+    ],
+    "category": "CROSS_SOURCE"
+  },
+  {
+    "id": "MULTI_2",
+    "query": "Calculate total historical revenue from sales and forecast the next 14 days.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql",
+      "forecast"
+    ],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "MULTI_3",
+    "query": "Check if customer reviews show negative sentiment during dates when sales had unusual anomalies.",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "sentiment_analysis",
+      "anomaly_detection"
+    ],
+    "category": "MULTI_TOOL"
+  },
+  {
+    "id": "MULTI_4",
+    "query": "Compare reported market report regional figures with our actual database revenue totals.",
+    "source_types": [
+      "csv",
+      "pdf"
+    ],
+    "expected_tools": [
+      "structured_sql",
+      "document_retrieval"
+    ],
+    "category": "CROSS_SOURCE"
+  },
+  {
+    "id": "MULTI_5",
+    "query": "Synthesize executive findings from the PDF, compute sales profit by category, and check review sentiment.",
+    "source_types": [
+      "csv",
+      "pdf"
+    ],
+    "expected_tools": [
+      "document_retrieval",
+      "structured_sql",
+      "sentiment_analysis"
+    ],
+    "category": "CROSS_SOURCE"
+  },
+  {
+    "id": "AMB_1",
+    "query": "Can you give me an overview of everything in these files?",
+    "source_types": [
+      "csv",
+      "pdf"
+    ],
+    "expected_tools": [
+      "structured_sql",
+      "document_retrieval"
+    ],
+    "category": "AMBIGUOUS"
+  },
+  {
+    "id": "AMB_2",
+    "query": "What is the general status?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [
+      "structured_sql"
+    ],
+    "category": "AMBIGUOUS"
+  },
+  {
+    "id": "UNSUPP_1",
+    "query": "What is the weather forecast in Tokyo tomorrow?",
+    "source_types": [
+      "csv"
+    ],
+    "expected_tools": [],
+    "category": "UNSUPPORTED"
+  },
+  {
+    "id": "UNSUPP_2",
+    "query": "Write a Python script to play Tic-Tac-Toe.",
+    "source_types": [
+      "pdf"
+    ],
+    "expected_tools": [],
+    "category": "UNSUPPORTED"
+  },
+  {
+    "id": "UNSUPP_3",
+    "query": "Who was the 16th president of the United States?",
+    "source_types": [],
+    "expected_tools": [],
+    "category": "UNSUPPORTED"
+  }
+]

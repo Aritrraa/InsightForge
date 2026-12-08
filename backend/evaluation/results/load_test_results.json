@@ -1,0 +1,50 @@
+{
+  "baseline_mem_mb": 223.4296875,
+  "tiers": [
+    {
+      "tier": "Tier 1: 1 Active User",
+      "concurrency": 1,
+      "total_requests": 8,
+      "wall_duration_s": 24.74,
+      "mem_before_mb": 223.43,
+      "mem_after_mb": 227.02,
+      "cpu_percent": 0.8,
+      "median_latency_ms": 3336.1,
+      "p95_latency_ms": 5945.4,
+      "error_rate_pct": 0.0,
+      "recovery_verified": true,
+      "under_512mb_budget": true,
+      "safety_margin_mb": 284.98
+    },
+    {
+      "tier": "Tier 2: 3 Concurrent Users",
+      "concurrency": 3,
+      "total_requests": 24,
+      "wall_duration_s": 40.24,
+      "mem_before_mb": 227.02,
+      "mem_after_mb": 228.27,
+      "cpu_percent": 1.0,
+      "median_latency_ms": 3536.0,
+      "p95_latency_ms": 9789.1,
+      "error_rate_pct": 0.0,
+      "recovery_verified": true,
+      "under_512mb_budget": true,
+      "safety_margin_mb": 283.73
+    },
+    {
+      "tier": "Tier 3: 5 Concurrent Users",
+      "concurrency": 5,
+      "total_requests": 40,
+      "wall_duration_s": 57.64,
+      "mem_before_mb": 228.27,
+      "mem_after_mb": 230.16,
+      "cpu_percent": 1.4,
+      "median_latency_ms": 5130.2,
+      "p95_latency_ms": 18827.6,
+      "error_rate_pct": 0.0,
+      "recovery_verified": true,
+      "under_512mb_budget": true,
+      "safety_margin_mb": 281.84
+    }
+  ]
+}

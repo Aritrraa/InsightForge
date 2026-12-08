@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+venv/
+.venv/
+.pytest_cache/
+*.pyc
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node
+node_modules/
+dist/
+
+# SQLite & ephemeral databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Data, uploads, scratch & generated artifacts
+uploaded_files/
+backend/uploaded_files/
+chroma_db/
+backend/chroma_db/
+generated_reports/
+backend/generated_reports/
+scratch/
+backend/scratch/
+audit_*.json
+backend/audit_*.json
+*_report.md
+sample_data/*.csv
+sample_data/*.xlsx
+tests/fixtures/
+backend/tests/fixtures/chroma_db*/
+backend/tests/fixtures/dummy*.csv
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

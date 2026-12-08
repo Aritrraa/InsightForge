@@ -1,0 +1,82 @@
+[
+  {
+    "id": "Q_RAG_1",
+    "query": "What caused the gross margin contraction in Q3?",
+    "target_keywords": [
+      "supply chain congestion in East Asia",
+      "surging fuel surcharges",
+      "contracted by 3.2%"
+    ],
+    "expected_section": "1. Executive Summary"
+  },
+  {
+    "id": "Q_RAG_2",
+    "query": "What was the revenue and percentage contribution of the North America division?",
+    "target_keywords": [
+      "$24.8 million",
+      "51.5% of total revenue",
+      "North America territory"
+    ],
+    "expected_section": "2. Revenue and Regional Breakdown"
+  },
+  {
+    "id": "Q_RAG_3",
+    "query": "Why did the Consumer Electronics product line record an operating loss?",
+    "target_keywords": [
+      "operating loss of $1.1 million",
+      "aggressive promotional discounting",
+      "inventory carrying costs"
+    ],
+    "expected_section": "3. Product Line Profitability"
+  },
+  {
+    "id": "Q_RAG_4",
+    "query": "What dual-sourcing measures were taken to mitigate semiconductor delivery lead times?",
+    "target_keywords": [
+      "Vietnam and India",
+      "extended from an average of 14 weeks to 22 weeks",
+      "single-region dependency by 35%"
+    ],
+    "expected_section": "4. Supply Chain and Logistical Disruption"
+  },
+  {
+    "id": "Q_RAG_5",
+    "query": "How did Apex Systems launch impact mid-market customer churn?",
+    "target_keywords": [
+      "Apex Systems",
+      "rose to 4.2%",
+      "historical average of 2.1%"
+    ],
+    "expected_section": "5. Competitive Threat Analysis"
+  },
+  {
+    "id": "Q_RAG_6",
+    "query": "What is the projected fourth-quarter revenue range in the forward guidance?",
+    "target_keywords": [
+      "$52.0 million",
+      "$55.0 million",
+      "Forward Guidance & Q4 Outlook"
+    ],
+    "expected_section": "6. Forward Guidance & Q4 Outlook"
+  },
+  {
+    "id": "Q_RAG_7",
+    "query": "What was the year-over-year revenue growth and margin for Software and Cloud Services?",
+    "target_keywords": [
+      "grew by 28%",
+      "$9.2 million",
+      "72% gross margin"
+    ],
+    "expected_section": "3. Product Line Profitability"
+  },
+  {
+    "id": "Q_RAG_8",
+    "query": "How much capital expenditure is budgeted for infrastructure and platform modernization?",
+    "target_keywords": [
+      "$3.8 million",
+      "capital expenditures",
+      "cloud infrastructure scaling"
+    ],
+    "expected_section": "6. Forward Guidance & Q4 Outlook"
+  }
+]

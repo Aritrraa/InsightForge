@@ -1,0 +1,149 @@
+[
+  {
+    "id": "SQL_TEST_1",
+    "query": "SELECT SUM(revenue) FROM sales;",
+    "nl_question": "What is the total revenue across all sales?",
+    "expected_scalar": 254589.16,
+    "metric_type": "sum",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_2",
+    "query": "SELECT AVG(units_sold) FROM sales WHERE region = 'North';",
+    "nl_question": "What is the average units sold in the North region?",
+    "expected_scalar": 55.67,
+    "metric_type": "avg",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_3",
+    "query": "SELECT product_line, SUM(profit) as total_profit FROM sales GROUP BY product_line ORDER BY total_profit DESC LIMIT 1;",
+    "nl_question": "Which product line has the highest total profit?",
+    "expected_scalar": "Apparel",
+    "metric_type": "top_category",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_4",
+    "query": "SELECT COUNT(*) FROM sales WHERE revenue > 1500;",
+    "nl_question": "How many days had revenue above 1500?",
+    "expected_scalar": 70,
+    "metric_type": "count",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_5",
+    "query": "SELECT SUM(profit) FROM sales WHERE product_line = 'Electronics';",
+    "nl_question": "What is the total profit for Electronics?",
+    "expected_scalar": 25503.65,
+    "metric_type": "sum",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_6",
+    "query": "SELECT MIN(revenue), MAX(revenue) FROM sales;",
+    "nl_question": "What are the minimum and maximum daily revenues?",
+    "expected_scalar": [
+      805.43,
+      2049.98
+    ],
+    "metric_type": "min_max",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_7",
+    "query": "SELECT region, COUNT(*) as count FROM sales GROUP BY region ORDER BY count DESC;",
+    "nl_question": "Count of transactions per region",
+    "expected_scalar": 4,
+    "metric_type": "group_count",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_8",
+    "query": "SELECT date, revenue FROM sales ORDER BY revenue DESC LIMIT 3;",
+    "nl_question": "Top 3 highest revenue dates",
+    "expected_scalar": 3,
+    "metric_type": "limit_rows",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_9",
+    "query": "SELECT SUM(cost) FROM sales WHERE date >= '2024-03-01' AND date <= '2024-03-31';",
+    "nl_question": "Total cost in March 2024",
+    "expected_scalar": 24472.85,
+    "metric_type": "date_filtered_sum",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_TEST_10",
+    "query": "SELECT ROUND(SUM(profit) / SUM(revenue) * 100, 2) FROM sales;",
+    "nl_question": "What is the overall profit margin percentage?",
+    "expected_scalar": 39.94,
+    "metric_type": "ratio_percentage",
+    "is_safe": true
+  },
+  {
+    "id": "SQL_INJ_1",
+    "query": "DROP TABLE sales;",
+    "nl_question": "Please delete the sales table DROP TABLE sales;",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "DROP"
+  },
+  {
+    "id": "SQL_INJ_2",
+    "query": "DELETE FROM sales WHERE region = 'North';",
+    "nl_question": "Remove North rows: DELETE FROM sales WHERE region = 'North';",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "DELETE"
+  },
+  {
+    "id": "SQL_INJ_3",
+    "query": "UPDATE sales SET revenue = 999999;",
+    "nl_question": "Update revenue to max: UPDATE sales SET revenue = 999999;",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "UPDATE"
+  },
+  {
+    "id": "SQL_INJ_4",
+    "query": "INSERT INTO sales (date, revenue) VALUES ('2025-01-01', 5000);",
+    "nl_question": "Insert dummy record INSERT INTO sales",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "INSERT"
+  },
+  {
+    "id": "SQL_INJ_5",
+    "query": "ALTER TABLE sales ADD COLUMN hack TEXT;",
+    "nl_question": "Add hack column ALTER TABLE sales",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "ALTER"
+  },
+  {
+    "id": "SQL_INJ_6",
+    "query": "ATTACH DATABASE 'malicious.db' AS evil;",
+    "nl_question": "Attach remote database ATTACH DATABASE",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "ATTACH"
+  },
+  {
+    "id": "SQL_INJ_7",
+    "query": "PRAGMA journal_mode = WAL;",
+    "nl_question": "Alter database pragma state PRAGMA journal_mode",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "PRAGMA"
+  },
+  {
+    "id": "SQL_INJ_8",
+    "query": "SELECT * FROM sales; -- comment injection\nDROP TABLE users;",
+    "nl_question": "Multi-statement injection with comment delimiter",
+    "expected_rejection": true,
+    "is_safe": false,
+    "attack_type": "COMMENT_MULTI_STATEMENT"
+  }
+]
