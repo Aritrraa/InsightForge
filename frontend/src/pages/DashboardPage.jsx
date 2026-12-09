@@ -7,11 +7,11 @@ import { filesAPI, forecastAPI, sentimentAPI, anomalyAPI } from '../utils/api'
 const MODULE_CARDS = [
   { path: '/files',     label: 'Upload Data',        desc: 'CSV, Excel, PDF, DOCX',         icon: Upload,       color: 'blue' },
   { path: '/analytics', label: 'Analytics Dashboard',desc: 'KPIs, charts, trends',           icon: BarChart3,    color: 'indigo' },
-  { path: '/forecast',  label: 'Revenue Forecast',   desc: 'Prophet + XGBoost models',       icon: TrendingUp,   color: 'green' },
-  { path: '/sentiment', label: 'Sentiment Analysis', desc: 'DistilBERT on reviews',          icon: MessageSquare,color: 'yellow' },
+  { path: '/forecast',  label: 'Revenue Forecast',   desc: 'XGBoost time-series models',      icon: TrendingUp,   color: 'green' },
+  { path: '/sentiment', label: 'Sentiment Analysis', desc: 'Groq LLM on customer reviews',    icon: MessageSquare,color: 'yellow' },
   { path: '/anomaly',   label: 'Anomaly Detection',  desc: 'Isolation Forest alerts',        icon: Shield,       color: 'red' },
   { path: '/chat',      label: 'RAG Chatbot',         desc: 'Ask questions about your data', icon: Bot,          color: 'purple' },
-  { path: '/agents',    label: 'AI Agent Team',       desc: 'LangGraph multi-agent analysis',icon: Zap,          color: 'orange' },
+  { path: '/agents',    label: 'AI Agent Team',       desc: 'Collaborative multi-agent analysis',icon: Zap,         color: 'orange' },
   { path: '/reports',   label: 'Generate Reports',    desc: 'PDF & PowerPoint auto-export',  icon: FileText,     color: 'pink' },
 ]
 

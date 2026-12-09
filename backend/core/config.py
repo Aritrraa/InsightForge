@@ -17,10 +17,16 @@ class Settings(BaseSettings):
     # DB
     DATABASE_URL: str = "postgresql://postgres:password@localhost/insightforge"
     
-    # Providers
+    # Providers & Groq resilience controls
     DEFAULT_GROQ_API_KEY: str = ""
     DEFAULT_GEMINI_API_KEY: str = ""
     GROQ_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_MAX_RETRIES: int = 3
+    GROQ_BASE_BACKOFF_SECONDS: float = 1.5
+    GROQ_MAX_BACKOFF_SECONDS: float = 20.0
+    GROQ_SENTIMENT_BATCH_SIZE: int = 25
+    GROQ_SENTIMENT_MAX_CONCURRENCY: int = 2
+    GROQ_SENTIMENT_BATCH_DELAY_SECONDS: float = 1.0
     
     # Security/CORS
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

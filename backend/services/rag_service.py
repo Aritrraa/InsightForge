@@ -112,8 +112,11 @@ class RagService:
                 return await asyncio.to_thread(_parse_docx_sync, f.file_path, size)
             return []
         except Exception as e:
+            err_name = type(e).__name__
             logger.error(f"Failed to extract chunks for file {f.id}", exc_info=True)
-            raise HTTPException(status_code=500, detail=f"Extraction failed: {str(e)}")
+            if err_name in {"FileDataError", "EmptyFileError", "FzErrorFormat", "BadZipFile", "PackageNotFoundError", "ValueError"}:
+                raise HTTPException(status_code=400, detail="Could not extract text: malformed or unreadable document")
+            raise HTTPException(status_code=500, detail="Document extraction failed")
 
     def retrieve_context(self, user_id: uuid.UUID, query: str, file_ids: Optional[List[str]], chroma_client, embeddings) -> str:
         from rag.gemini_embeddings import GeminiEmbeddingError

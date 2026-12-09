@@ -8,41 +8,44 @@ const PROVIDERS = [
   {
     id: 'groq',
     name: 'Groq',
-    badge: 'RECOMMENDED',
-    tagline: 'Ultra-fast • Free • No credit card needed',
-    desc: 'Runs Llama 3 at blazing speed on custom hardware. Best choice for this project — completely free with generous limits.',
+    badge: 'IMPLEMENTED • RECOMMENDED',
+    tagline: 'Ultra-fast • Free tier • No credit card needed',
+    desc: 'Primary active LLM inference backend for investigations, agents, SQL generation, and sentiment classification.',
     link: 'https://console.groq.com',
     linkLabel: 'Get free key at console.groq.com',
     placeholder: 'gsk_...',
     color: 'green',
-    models: 'llama3-8b-8192, mixtral-8x7b',
+    models: 'qwen/qwen3.8-27b (configurable via GROQ_MODEL)',
     highlight: true,
+    planned: false,
   },
   {
     id: 'gemini',
     name: 'Google Gemini',
-    badge: 'FREE TIER',
-    tagline: 'Free tier • 1M context • Multimodal',
-    desc: 'Gemini 1.5 Flash is free with generous daily limits. Great alternative if you already have a Google account.',
+    badge: 'IMPLEMENTED • RAG EMBEDDINGS',
+    tagline: 'Free tier • Required for document vector indexing',
+    desc: 'Active backend provider for document embeddings (gemini-embedding-2) and optional chat/agent synthesis.',
     link: 'https://aistudio.google.com/app/apikey',
     linkLabel: 'Get free key at aistudio.google.com',
     placeholder: 'AIza...',
     color: 'blue',
-    models: 'gemini-1.5-flash',
+    models: 'gemini-1.5-flash, gemini-embedding-2',
     highlight: false,
+    planned: false,
   },
   {
     id: 'openai',
     name: 'OpenAI',
-    badge: 'PAID',
-    tagline: 'GPT-4o • Best quality • Paid',
-    desc: 'Highest quality outputs. Requires a paid account. Use if you want GPT-4o quality for your agents.',
+    badge: 'PLANNED',
+    tagline: 'GPT-4o • Planned integration (not yet active)',
+    desc: 'Planned for a future release. Currently active backend providers are Groq and Google Gemini.',
     link: 'https://platform.openai.com/api-keys',
-    linkLabel: 'Get key at platform.openai.com',
+    linkLabel: 'OpenAI API overview',
     placeholder: 'sk-...',
     color: 'purple',
-    models: 'gpt-4o, gpt-4o-mini',
+    models: 'Planned: gpt-4o, gpt-4o-mini',
     highlight: false,
+    planned: true,
   },
 ]
 
@@ -153,7 +156,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-3">
-          {PROVIDERS.map(({ id, name, badge, tagline, desc, link, linkLabel, placeholder, color, models, highlight }) => {
+          {PROVIDERS.map(({ id, name, badge, tagline, desc, link, linkLabel, placeholder, color, models, highlight, planned }) => {
             const active = isActive(id)
             const c = COLOR[color]
             return (
@@ -209,8 +212,8 @@ export default function SettingsPage() {
                   <ExternalLink size={11} /> {linkLabel}
                 </a>
 
-                {/* Input row — only if not yet connected */}
-                {!active && (
+                {/* Input row — only if implemented and not yet connected */}
+                {!active && !planned && (
                   <div className="flex gap-2 mt-1">
                     <div className="relative flex-1">
                       <input
@@ -241,6 +244,12 @@ export default function SettingsPage() {
                       {saving[id] ? <Loader2 size={13} className="animate-spin" /> : <Key size={13} />}
                       Save Key
                     </button>
+                  </div>
+                )}
+
+                {planned && (
+                  <div className="mt-1 p-2.5 rounded border border-editorial-primary/20 bg-editorial-accent/10 text-xs text-editorial-text/75 font-mono">
+                    Provider adapter planned for a future release. Select Groq or Google Gemini above for live backend execution.
                   </div>
                 )}
 

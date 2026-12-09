@@ -124,6 +124,8 @@ class ToolExecutor:
             
             if result.status == "failed":
                 db_tr.error_metadata = {"error": result.safe_error_information}
+            elif isinstance(result.structured_output, dict) and result.structured_output.get("warnings"):
+                state.warnings.extend(str(w) for w in result.structured_output["warnings"])
                 
             self.db.commit()
             

@@ -13,58 +13,20 @@ import json
 import logging
 import os
 
+from providers.llm.groq_resilience import (
+    BatchSentimentOutcome,
+    GroqAPIError,
+    process_sentiment_batch,
+    run_groq_sentiment_batches,
+)
+
 logger = logging.getLogger(__name__)
 
 async def _process_batch(c, batch, api_key):
-    prompt = "Analyze sentiment (POSITIVE, NEGATIVE, or NEUTRAL) for the following texts. Return ONLY a JSON object with a key 'results' mapping to an array of objects: {'label': string, 'score': float}. Maintain the exact order.\n\nTexts:\n"
-    for t in batch:
-        prompt += f"- {t[:200]}\n"
-        
-    payload = {
-        "model": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.1,
-        "response_format": {"type": "json_object"}
-    }
-    
-    try:
-        r = await c.post("https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json=payload)
-        
-        if r.status_code != 200:
-            logger.error(f"Groq API Error {r.status_code}: {r.text}")
-            return [{"label": "NEUTRAL", "score": 0.0} for _ in batch]
-            
-        data = r.json()
-        content = json.loads(data["choices"][0]["message"]["content"])
-        batch_results = content.get("results", [])
-        
-        while len(batch_results) < len(batch):
-            batch_results.append({"label": "NEUTRAL", "score": 0.5})
-            
-        return batch_results[:len(batch)]
-    except Exception as e:
-        logger.error(f"Sentiment parsing failed: {e}")
-        return [{"label": "NEUTRAL", "score": 0.0} for _ in batch]
+    return await process_sentiment_batch(c, batch, api_key)
 
-async def _run_groq_sentiment_async(texts: list, api_key: str) -> list:
-    results = []
-    batch_size = 50
-    async with httpx.AsyncClient(timeout=60) as c:
-        tasks = []
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i:i+batch_size]
-            tasks.append(_process_batch(c, batch, api_key))
-            
-        for i in range(0, len(tasks), 5):
-            chunk = tasks[i:i+5]
-            chunk_results = await asyncio.gather(*chunk)
-            for res in chunk_results:
-                results.extend(res)
-            await asyncio.sleep(1)
-            
-    return results
+async def _run_groq_sentiment_async(texts: list, api_key: str):
+    return await run_groq_sentiment_batches(texts, api_key)
 
 class SentimentTool(BaseTool):
     tool_id = "sentiment_analysis"
@@ -122,17 +84,29 @@ class SentimentTool(BaseTool):
                         continue
                         
                     texts = df[chosen_col].dropna().astype(str).tolist()[:max_rows]
-                    results = await _run_groq_sentiment_async(texts, api_key)
-                    
+                    raw_out = await _run_groq_sentiment_async(texts, api_key)
+                    if isinstance(raw_out, BatchSentimentOutcome):
+                        results = raw_out.predictions
+                        partial = raw_out.partial
+                        failed_batches = raw_out.failed_batches
+                        batch_warnings = raw_out.warnings
+                    else:
+                        results = raw_out
+                        partial = False
+                        failed_batches = []
+                        batch_warnings = []
+
                     labels = [r["label"].upper() for r in results]
                     positive = labels.count("POSITIVE")
                     negative = labels.count("NEGATIVE")
                     neutral = len(labels) - positive - negative
                     total = len(labels)
-                    
-                    sample = [{"text": texts[i][:200], "label": labels[i], "score": round(results[i]["score"], 3)}
-                              for i in range(min(100, total))]
-                              
+
+                    sample = [
+                        {"text": (r.get("text") if isinstance(r, dict) and "text" in r else texts[i])[:200], "label": labels[i], "score": round(r["score"], 3)}
+                        for i, r in enumerate(results[:100])
+                    ]
+
                     result_data = {
                         "source_id": str(file_uuid),
                         "total_reviews": total,
@@ -142,25 +116,38 @@ class SentimentTool(BaseTool):
                         "positive_pct": round(positive/total*100, 1) if total else 0,
                         "neutral_pct": round(neutral/total*100, 1) if total else 0,
                         "negative_pct": round(negative/total*100, 1) if total else 0,
-                        "sample_results": sample
+                        "sample_results": sample,
+                        "partial": partial,
+                        "failed_batches": failed_batches,
+                        "warnings": batch_warnings,
                     }
-                    
+
+                    excerpt = f"Analyzed {total} reviews in {file_record.original_name}. {result_data['positive_pct']}% POSITIVE, {result_data['negative_pct']}% NEGATIVE."
+                    if partial and batch_warnings:
+                        excerpt += f" WARNING: {batch_warnings[0]}"
+
                     evidence_candidates.append({
                         "evidence_type": "sentiment_result",
                         "source_id": str(file_uuid),
-                        "location_json": {"column": text_column},
-                        "content_excerpt": f"Analyzed {total} reviews in {file_record.original_name}. {result_data['positive_pct']}% POSITIVE, {result_data['negative_pct']}% NEGATIVE."
+                        "location_json": {"column": chosen_col, "partial": partial},
+                        "content_excerpt": excerpt,
                     })
                     structured_outputs.append(result_data)
+                except GroqAPIError as e:
+                    errors.append(f"Source {file_uuid} Groq API error ({e.status_code}): {e.message}")
                 except Exception as e:
                     errors.append(f"Source {file_uuid} sentiment analysis failed: {e}")
-                    
+
         if not evidence_candidates:
             err_msg = " | ".join(errors) if errors else "Sentiment analysis failed for all sources."
             return ToolResult(status="failed", safe_error_information=err_msg)
-            
+
+        all_warnings = []
+        for out in structured_outputs:
+            all_warnings.extend(out.get("warnings") or [])
+
         return ToolResult(
             status="completed",
-            structured_output={"executions": structured_outputs},
+            structured_output={"executions": structured_outputs, "partial": any(o.get("partial") for o in structured_outputs), "warnings": all_warnings},
             evidence_candidates=evidence_candidates
         )

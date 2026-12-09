@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 import pandas as pd
+import os
 import uuid
 
 from database.connection import get_db
@@ -22,63 +23,20 @@ def _get_key(db, user_id, provider):
         return env_key
     return decrypt_key(key.encrypted_key)
 
-async def _process_batch(c, batch, api_key):
-    prompt = "Analyze sentiment (POSITIVE, NEGATIVE, or NEUTRAL) for the following texts. Return ONLY a JSON object with a key 'results' mapping to an array of objects: {'label': string, 'score': float}. Maintain the exact order.\n\nTexts:\n"
-    for t in batch:
-        prompt += f"- {t[:200]}\n"
-        
-    payload = {
-        "model": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.1,
-        "response_format": {"type": "json_object"}
-    }
-    
-    try:
-        r = await c.post("https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json=payload)
-        
-        if r.status_code != 200:
-            import logging
-            logging.error(f"Groq API Error {r.status_code}: {r.text}")
-            return [{"label": "NEUTRAL", "score": 0.0} for _ in batch]
-            
-        data = r.json()
-        import json
-        content = json.loads(data["choices"][0]["message"]["content"])
-        batch_results = content.get("results", [])
-        
-        while len(batch_results) < len(batch):
-            batch_results.append({"label": "NEUTRAL", "score": 0.5})
-            
-        return batch_results[:len(batch)]
-    except Exception as e:
-        import logging
-        logging.error(f"Sentiment parsing failed: {e}")
-        return [{"label": "NEUTRAL", "score": 0.0} for _ in batch]
+from providers.llm.groq_resilience import (
+    GroqAPIError,
+    GroqRateLimitError,
+    process_sentiment_batch,
+    run_groq_sentiment_batches,
+)
 
-async def _run_groq_sentiment_async(texts: list, api_key: str) -> list:
-    import httpx, asyncio
-    results = []
-    # Process in batches of 50 to prevent hitting the 30 Req/Min Groq Free Tier limit
-    batch_size = 50
-    async with httpx.AsyncClient(timeout=60) as c:
-        tasks = []
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i:i+batch_size]
-            tasks.append(_process_batch(c, batch, api_key))
-            
-        # Run 5 batches concurrently max to prevent 429
-        for i in range(0, len(tasks), 5):
-            chunk = tasks[i:i+5]
-            chunk_results = await asyncio.gather(*chunk)
-            for res in chunk_results:
-                results.extend(res)
-            # Sleep briefly between chunk execution
-            await asyncio.sleep(1)
-            
-    return results
+
+async def _process_batch(c, batch, api_key):
+    return await process_sentiment_batch(c, batch, api_key)
+
+
+async def _run_groq_sentiment_async(texts: list, api_key: str):
+    return await run_groq_sentiment_batches(texts, api_key)
 
 class SentimentRequest(BaseModel):
     file_id: str
@@ -88,7 +46,6 @@ class SentimentRequest(BaseModel):
 @router.post("/run")
 @limiter.limit("5/minute")
 async def run_sentiment(request: Request, req: SentimentRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    import uuid
     try:
         file_uuid = uuid.UUID(req.file_id)
     except ValueError:
@@ -100,22 +57,32 @@ async def run_sentiment(request: Request, req: SentimentRequest, db: Session = D
     if req.text_column not in df.columns:
         raise HTTPException(status_code=400, detail=f"Column not found: {req.text_column}")
     texts = df[req.text_column].dropna().astype(str).tolist()[:req.max_rows]
+    if not texts:
+        raise HTTPException(status_code=400, detail=f"Column '{req.text_column}' has no non-empty rows to analyze")
     api_key = _get_key(db, current_user.id, "groq")
-    results = await _run_groq_sentiment_async(texts, api_key)
+    try:
+        outcome = await _run_groq_sentiment_async(texts, api_key)
+    except GroqRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=exc.message) from exc
+    except GroqAPIError as exc:
+        raise HTTPException(status_code=exc.status_code if 400 <= exc.status_code < 600 else 502, detail=exc.message) from exc
+
+    results = outcome.predictions
     labels = [r["label"].upper() for r in results]
     positive = labels.count("POSITIVE")
     negative = labels.count("NEGATIVE")
     neutral = len(labels) - positive - negative
     total = len(labels)
-    sample = [{"text": texts[i][:200], "label": labels[i], "score": round(results[i]["score"], 3)}
-              for i in range(min(100, total))]
+    sample = [{"text": r["text"][:200], "label": labels[i], "score": round(r["score"], 3)}
+              for i, r in enumerate(results[:100])]
+    configured_model = f"groq:{os.getenv('GROQ_MODEL', 'qwen/qwen3.8-27b')}"
     sr = SentimentResult(id=uuid.uuid4(), user_id=current_user.id, file_id=f.id,
-                         model_used="groq-llama-3.1-8b-instant",
+                         model_used=configured_model,
                          text_column=req.text_column, total_reviews=total,
                          positive_count=positive, neutral_count=neutral, negative_count=negative,
-                         positive_pct=round(positive/total*100,1),
-                         neutral_pct=round(neutral/total*100,1),
-                         negative_pct=round(negative/total*100,1),
+                         positive_pct=round(positive/total*100,1) if total else 0.0,
+                         neutral_pct=round(neutral/total*100,1) if total else 0.0,
+                         negative_pct=round(negative/total*100,1) if total else 0.0,
                          sample_results=sample)
     db.add(sr)
     db.commit()
@@ -123,14 +90,21 @@ async def run_sentiment(request: Request, req: SentimentRequest, db: Session = D
             "positive": {"count": positive, "pct": sr.positive_pct},
             "neutral": {"count": neutral, "pct": sr.neutral_pct},
             "negative": {"count": negative, "pct": sr.negative_pct},
-            "sample_results": sample[:20], "model": sr.model_used}
+            "sample_results": sample[:20], "model": sr.model_used,
+            "partial": outcome.partial, "failed_count": outcome.failed_count,
+            "warnings": outcome.warnings}
 
 @router.post("/analyze-text")
 @limiter.limit("5/minute")
 async def analyze_text(request: Request, text: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     api_key = _get_key(db, current_user.id, "groq")
-    results = await _run_groq_sentiment_async([text[:512]], api_key)
-    result = results[0]
+    try:
+        outcome = await _run_groq_sentiment_async([text[:512]], api_key)
+    except GroqRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=exc.message) from exc
+    except GroqAPIError as exc:
+        raise HTTPException(status_code=exc.status_code if 400 <= exc.status_code < 600 else 502, detail=exc.message) from exc
+    result = outcome.predictions[0]
     return {"text": text[:200], "label": result["label"], "score": round(result["score"], 3)}
 
 @router.get("/history")

@@ -60,7 +60,7 @@ export default function SentimentPage() {
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-6">
         <h1 className="text-xl font-bold text-editorial-primary font-serif">Sentiment Analysis</h1>
-        <p className="text-sm text-editorial-text/70 mt-0.5">DistilBERT-powered customer review classification</p>
+        <p className="text-sm text-editorial-text/70 mt-0.5">Groq-powered customer review classification</p>
       </div>
 
       {/* Quick Text Analyzer */}

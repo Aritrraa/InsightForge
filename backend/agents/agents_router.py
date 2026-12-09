@@ -20,11 +20,17 @@ class AgentRequest(BaseModel):
 @router.post("/analyze")
 @limiter.limit("5/minute")
 async def run_agents(request: Request, req: AgentRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    api_key = _get_key(db, current_user.id, req.provider)
+    from providers.llm.factory import validate_llm_provider
+    try:
+        provider_norm = validate_llm_provider(req.provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    api_key = _get_key(db, current_user.id, provider_norm)
     context = await _get_context(db, current_user.id, req.file_ids)
 
     async def llm(prompt, require_json=False):
-        return await _call_llm(req.provider, api_key, prompt, require_json)
+        return await _call_llm(provider_norm, api_key, prompt, require_json)
 
     import asyncio
 
@@ -124,20 +130,23 @@ async def _call_llm(provider, api_key, prompt, require_json=False):
 
 async def _groq(api_key, prompt, require_json=False):
     import httpx
+    from providers.llm.groq_resilience import GroqAPIError, GroqRateLimitError, post_groq_chat_with_retry
+
     model = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
     payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.3}
     if require_json:
         payload["response_format"] = {"type": "json_object"}
-    
-    async with httpx.AsyncClient(timeout=90) as c:
-        r = await c.post("https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json=payload)
-        data = r.json()
-        try:
-            return data["choices"][0]["message"]["content"]
-        except Exception:
-            return f"[Groq error: {data.get('error',{}).get('message','unknown')}]"
+
+    try:
+        async with httpx.AsyncClient(timeout=90) as c:
+            data = await post_groq_chat_with_retry(c, api_key, payload)
+        return data["choices"][0]["message"]["content"]
+    except GroqRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=exc.message) from exc
+    except GroqAPIError as exc:
+        raise HTTPException(status_code=exc.status_code if 400 <= exc.status_code < 600 else 502, detail=exc.message) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Groq response parsing error: {exc}") from exc
 
 async def _gemini(api_key, prompt):
     import httpx

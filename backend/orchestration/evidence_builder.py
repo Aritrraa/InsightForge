@@ -19,7 +19,9 @@ class EvidenceBuilder:
                 source_id=uuid.UUID(candidate.get("source_id")) if candidate.get("source_id") else None,
                 evidence_type=candidate.get("evidence_type", "generic"),
                 content_excerpt=candidate.get("content_excerpt"),
-                artifact_reference=json.dumps(candidate.get("artifact_reference")) if candidate.get("artifact_reference") else None
+                artifact_reference=json.dumps(candidate.get("artifact_reference")) if candidate.get("artifact_reference") else None,
+                location_json=candidate.get("location_json"),
+                metadata_json=candidate.get("metadata_json"),
             )
             self.db.add(ev)
             self.db.flush()

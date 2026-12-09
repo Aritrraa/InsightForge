@@ -82,6 +82,12 @@ async def submit_query(
     ).first()
     if not inv:
         raise HTTPException(status_code=404, detail="Investigation not found")
+
+    from providers.llm.factory import validate_llm_provider
+    try:
+        provider_norm = validate_llm_provider(req.provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
         
     # Concurrency limit check
     active_executions = db.query(Execution).filter(
@@ -103,7 +109,7 @@ async def submit_query(
     # Resolve active API key
     from utils.encryption import decrypt_key
     import os
-    api_key_record = next((k for k in current_user.api_keys if k.provider == req.provider and k.is_active), None)
+    api_key_record = next((k for k in current_user.api_keys if k.provider == provider_norm and k.is_active), None)
     resolved_api_key = ""
     if api_key_record:
         try:
@@ -111,9 +117,9 @@ async def submit_query(
         except Exception as e:
             logger.warning(f"Failed to decrypt user API key: {e}")
     if not resolved_api_key:
-        if req.provider.lower() == "groq":
+        if provider_norm == "groq":
             resolved_api_key = os.getenv("DEFAULT_GROQ_API_KEY", "")
-        elif req.provider.lower() == "gemini":
+        elif provider_norm == "gemini":
             resolved_api_key = os.getenv("DEFAULT_GEMINI_API_KEY", "")
     
     # Idempotency check
@@ -139,7 +145,7 @@ async def submit_query(
     
     background_tasks.add_task(
         background_execute_investigation,
-        provider=req.provider,
+        provider=provider_norm,
         api_key=resolved_api_key,
         investigation_id=str(investigation_id),
         user_id=str(current_user.id),
@@ -218,10 +224,10 @@ def list_investigation_executions(
     ).first()
     if not inv:
         raise HTTPException(status_code=404, detail="Investigation not found")
-        
+
     execs = db.query(Execution).filter(
         Execution.investigation_id == investigation_id
-    ).order_by(Execution.created_at.asc()).all()
+    ).order_by(Execution.started_at.asc()).all()
     return execs
 
 @router.get("/executions/{execution_id}", response_model=ExecutionResponse)

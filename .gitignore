@@ -36,6 +36,7 @@ backend/scratch/
 audit_*.json
 backend/audit_*.json
 *_report.md
+!.github/ISSUE_TEMPLATE/bug_report.md
 sample_data/*.csv
 sample_data/*.xlsx
 tests/fixtures/

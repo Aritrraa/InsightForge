@@ -9,7 +9,7 @@ ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Title, T
 
 export default function ForecastPage() {
   const [files, setFiles] = useState([])
-  const [form, setForm] = useState({ file_id: '', date_column: '', target_column: '', periods: 30, model: 'prophet' })
+  const [form, setForm] = useState({ file_id: '', date_column: '', target_column: '', periods: 30, model: 'xgboost' })
   const [columns, setColumns] = useState([])
   const [result, setResult] = useState(null)
   const [running, setRunning] = useState(false)
@@ -99,7 +99,7 @@ export default function ForecastPage() {
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-6">
         <h1 className="text-xl font-bold text-editorial-primary font-serif">Revenue Forecasting</h1>
-        <p className="text-sm text-editorial-text/70 mt-0.5">Predict future sales using Prophet and XGBoost</p>
+        <p className="text-sm text-editorial-text/70 mt-0.5">Predict future sales using XGBoost regression</p>
       </div>
 
       {/* Config Panel */}
@@ -135,8 +135,8 @@ export default function ForecastPage() {
           <div>
             <label className="block text-xs font-bold text-editorial-text/80 mb-1.5 font-mono uppercase">Model</label>
             <select className="select" value={form.model} onChange={e => setForm(p => ({ ...p, model: e.target.value }))}>
-              <option value="prophet">Prophet (recommended)</option>
-              <option value="xgboost">XGBoost</option>
+              <option value="xgboost">XGBoost Regressor (implemented)</option>
+              <option value="prophet">Prophet preset (uses XGBoost fallback)</option>
             </select>
           </div>
           <div className="flex items-end">

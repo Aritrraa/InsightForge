@@ -130,6 +130,12 @@ async def chat(
     rag_service: RagService = Depends(),
     current_user: User = Depends(get_current_user)
 ):
+    from providers.llm.factory import validate_llm_provider
+    try:
+        provider_norm = validate_llm_provider(req.provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
     # 1. Resolve or Create Session
     session_id = await rag_service.resolve_session(req.session_id, req.message, current_user.id)
     chroma_client = getattr(request.app.state, "chroma_client", None)
@@ -143,7 +149,7 @@ async def chat(
     # 3. Process File-Based SQL/RAG (Non-blocking)
     if req.file_ids:
         file_status, sql_answer = await rag_service.process_file_query_async(
-            req.file_ids[0], req.message, req.provider, current_user.id, background_tasks
+            req.file_ids[0], req.message, provider_norm, current_user.id, background_tasks
         )
         if file_status == "rebuilding":
             return ChatResponse(session_id=session_id, answer=sql_answer, context_used=False, status="processing")
@@ -156,7 +162,7 @@ async def chat(
     from rag.gemini_embeddings import GeminiEmbeddingError
     try:
         answer = await rag_service.generate_rag_answer_async(
-            req.message, req.file_ids, req.provider, current_user.id, chroma_client
+            req.message, req.file_ids, provider_norm, current_user.id, chroma_client
         )
     except GeminiEmbeddingError as emb_err:
         raise HTTPException(status_code=502, detail=f"Embedding generation failed: {emb_err}")

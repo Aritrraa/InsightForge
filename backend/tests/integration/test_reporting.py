@@ -128,3 +128,36 @@ def test_report_security_cross_user():
     
     # Clean up override
     app.dependency_overrides = {}
+
+def test_report_assembler_partial_execution_tool_runs():
+    from database.connection import SessionLocal
+    from database.models import Step, ToolRun
+    from reporting.assembler import ReportAssembler
+
+    db = SessionLocal()
+    try:
+        u = User(email=f"{uuid.uuid4()}@test.com", name="AsmTest", hashed_password="X")
+        db.add(u)
+        db.commit()
+
+        inv = Investigation(user_id=u.id, title="Partial Assembler Test")
+        db.add(inv)
+        db.commit()
+
+        ex = Execution(investigation_id=inv.id, user_id=u.id, query="test partial", status="PARTIAL")
+        db.add(ex)
+        db.commit()
+
+        step = Step(investigation_id=inv.id, execution_id=ex.id, sequence_order=1, step_type="tool_execution", status="completed")
+        db.add(step)
+        db.commit()
+
+        tr = ToolRun(step_id=step.id, investigation_id=inv.id, tool_id="structured_sql", status="failed", error_metadata={"message": "Rate limited"})
+        db.add(tr)
+        db.commit()
+
+        doc = ReportAssembler(db).assemble(str(inv.id))
+        assert len(doc.executions) == 1
+        assert doc.executions[0].failed_tools == ["structured_sql — Rate limited"]
+    finally:
+        db.close()

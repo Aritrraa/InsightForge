@@ -61,10 +61,16 @@ class ReportAssembler:
             
             failed_tools = []
             if ex.status == "PARTIAL":
-                for tr in ex.tool_runs:
-                    if tr.status == "failed" and tr.tool_id:
-                        err_msg = tr.error_message or "Unknown failure"
-                        failed_tools.append(f"{tr.tool_id} — {err_msg}")
+                for step in ex.steps:
+                    for tr in step.tool_runs:
+                        if tr.status == "failed" and tr.tool_id:
+                            err_meta = tr.error_metadata or {}
+                            err_msg = (
+                                err_meta.get("message")
+                                or err_meta.get("error")
+                                or (str(err_meta) if err_meta else "Unknown failure")
+                            )
+                            failed_tools.append(f"{tr.tool_id} — {err_msg}")
 
             assembler_execs.append(AssemblerExecution(
                 id=ex.id,

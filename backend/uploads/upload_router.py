@@ -81,7 +81,12 @@ async def upload_file(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    ext = Path(file.filename).suffix.lower()
+    raw_name = (file.filename or "").replace("\\", "/")
+    safe_name = os.path.basename(raw_name).strip()
+    if not safe_name:
+        raise HTTPException(status_code=400, detail="Invalid file name")
+
+    ext = Path(safe_name).suffix.lower()
     file_type = EXTENSION_MAP.get(ext)
     if not file_type:
         raise HTTPException(status_code=400, detail=f"Unsupported file type: {ext}")
@@ -93,7 +98,6 @@ async def upload_file(
     if file_size > MAX_FILE_SIZE:
         raise HTTPException(status_code=413, detail=f"File too large. Max {MAX_FILE_SIZE // 1024 // 1024}MB")
 
-    safe_name = os.path.basename(file.filename)
     stored_name = f"{uuid.uuid4()}_{safe_name}"
     user_dir = UPLOAD_DIR / str(current_user.id)
     user_dir.mkdir(parents=True, exist_ok=True)
@@ -104,7 +108,7 @@ async def upload_file(
 
     db_file = UploadedFile(
         id=uuid.uuid4(), user_id=current_user.id,
-        original_name=file.filename, stored_name=stored_name,
+        original_name=safe_name, stored_name=stored_name,
         file_type=file_type, file_size=file_size,
         file_path=str(file_path), is_processed=False,
     )

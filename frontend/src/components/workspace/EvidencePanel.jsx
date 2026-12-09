@@ -23,9 +23,31 @@ export default function EvidencePanel({ investigationId }) {
   }
 
   const renderEvidenceContent = (ev) => {
-    switch (ev.evidence_type) {
-      case 'SQL_RESULT':
-        return <SqlTableEvidence data={ev.location_json} />
+    const normType = (ev.evidence_type || '').toUpperCase()
+    const normalizedEv = { ...ev, evidence_type: normType }
+    switch (normType) {
+      case 'SQL_RESULT': {
+        const hasStructuredTable =
+          Array.isArray(ev.location_json) ||
+          Boolean(ev.location_json?.rows && ev.location_json?.columns) ||
+          Array.isArray(ev.location_json?.data)
+        return (
+          <div className="space-y-2">
+            {ev.location_json?.query && (
+              <div className="bg-[#FAF8F5] border border-[#0B3D2E]/20 p-2 text-[10px] font-mono text-[#0B3D2E] overflow-x-auto">
+                {ev.location_json.query}
+              </div>
+            )}
+            {hasStructuredTable && <SqlTableEvidence data={ev.location_json} />}
+            {ev.content_excerpt && (
+              <div className="bg-white border border-[#0B3D2E]/20 p-2 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-48 text-[#1F1F1F]">
+                {ev.content_excerpt}
+              </div>
+            )}
+          </div>
+        )
+      }
+      case 'DOCUMENT_CHUNK':
       case 'DOCUMENT_EXCERPT':
         return (
           <div className="bg-white border border-[#0B3D2E]/20 p-3 text-sm font-serif">
@@ -35,20 +57,44 @@ export default function EvidencePanel({ investigationId }) {
         )
       case 'FORECAST_RESULT':
       case 'ANOMALY_RESULT':
-      case 'SENTIMENT_RESULT':
-        return <ChartEvidence evidence={ev} />
+      case 'SENTIMENT_RESULT': {
+        const hasChartData =
+          Array.isArray(ev.location_json) ||
+          Array.isArray(ev.location_json?.data) ||
+          (normType === 'SENTIMENT_RESULT' && ev.location_json && ('positive' in ev.location_json || 'negative' in ev.location_json))
+        return (
+          <div className="space-y-2">
+            {hasChartData && <ChartEvidence evidence={normalizedEv} />}
+            {ev.content_excerpt && (
+              <div className="bg-white border border-[#0B3D2E]/20 p-2 text-xs font-mono text-[#1F1F1F] leading-relaxed">
+                {ev.content_excerpt}
+              </div>
+            )}
+          </div>
+        )
+      }
       default:
         return (
-          <div className="bg-gray-50 p-2 text-xs font-mono overflow-auto max-h-40 border">
-            {JSON.stringify(ev.location_json, null, 2)}
+          <div className="space-y-2">
+            {ev.content_excerpt && (
+              <div className="bg-white border border-[#0B3D2E]/20 p-2 text-xs font-mono text-[#1F1F1F]">
+                {ev.content_excerpt}
+              </div>
+            )}
+            {ev.location_json && (
+              <div className="bg-gray-50 p-2 text-xs font-mono overflow-auto max-h-40 border">
+                {JSON.stringify(ev.location_json, null, 2)}
+              </div>
+            )}
           </div>
         )
     }
   }
 
   const getIcon = (type) => {
-    switch (type) {
+    switch ((type || '').toUpperCase()) {
       case 'SQL_RESULT': return <Database size={14} className="text-[#C75B12]" />
+      case 'DOCUMENT_CHUNK':
       case 'DOCUMENT_EXCERPT': return <FileText size={14} className="text-[#0B3D2E]" />
       case 'FORECAST_RESULT': return <TrendingUp size={14} className="text-[#0B3D2E]" />
       case 'ANOMALY_RESULT': return <Shield size={14} className="text-red-500" />
@@ -59,7 +105,9 @@ export default function EvidencePanel({ investigationId }) {
 
   return (
     <div className="p-3 space-y-4">
-      {invEvidence.map(ev => (
+      {invEvidence.map(ev => {
+        const normType = (ev.evidence_type || '').toUpperCase()
+        return (
         <div 
           key={ev.id} 
           id={`evidence-${ev.id}`}
@@ -69,11 +117,11 @@ export default function EvidencePanel({ investigationId }) {
             <div className="flex items-center gap-2">
               {getIcon(ev.evidence_type)}
               <span className="text-xs font-bold text-[#0B3D2E] truncate w-40">
-                {ev.source_file?.original_name || ev.evidence_type}
+                {ev.source_name || ev.source_file?.original_name || normType}
               </span>
             </div>
             <span className="text-[9px] font-mono font-bold text-[#C75B12] bg-[#C75B12]/10 px-1 rounded">
-              {ev.tool_used}
+              {ev.tool_used || normType}
             </span>
           </div>
           
@@ -85,7 +133,8 @@ export default function EvidencePanel({ investigationId }) {
             {renderEvidenceContent(ev)}
           </div>
         </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

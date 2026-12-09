@@ -26,8 +26,15 @@ def list_evidence(
     evidence_list = db.query(Evidence).filter(
         Evidence.investigation_id == investigation_id
     ).all()
-    
-    return evidence_list
+
+    results = []
+    for ev in evidence_list:
+        ev_resp = EvidenceResponse.model_validate(ev)
+        ev_resp.source_name = ev.source.original_name if ev.source else None
+        ev_resp.tool_used = ev.tool_run.tool_id if ev.tool_run else None
+        results.append(ev_resp)
+
+    return results
 
 @router.get("/{investigation_id}/findings", response_model=List[FindingResponse])
 def list_findings(
@@ -49,7 +56,7 @@ def list_findings(
     # We need to populate evidence_ids
     results = []
     for f in findings:
-        f_resp = FindingResponse.from_orm(f)
+        f_resp = FindingResponse.model_validate(f)
         f_resp.evidence_ids = [link.evidence_id for link in f.evidence_links]
         results.append(f_resp)
         
@@ -69,7 +76,7 @@ def get_finding(
     if not finding:
         raise HTTPException(status_code=404, detail="Finding not found")
         
-    f_resp = FindingResponse.from_orm(finding)
+    f_resp = FindingResponse.model_validate(finding)
     f_resp.evidence_ids = [link.evidence_id for link in finding.evidence_links]
     return f_resp
     

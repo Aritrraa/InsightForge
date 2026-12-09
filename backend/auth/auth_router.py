@@ -142,19 +142,25 @@ async def get_profile(current_user: User = Depends(get_current_user)):
 
 @router.post("/api-keys", status_code=201, response_model=GenericMessageResponse)
 def save_api_key(data: APIKeyRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    existing = db.query(APIKey).filter(APIKey.user_id == current_user.id, APIKey.provider == data.provider).first()
+    from providers.llm.factory import validate_llm_provider
+    try:
+        provider_norm = validate_llm_provider(data.provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    existing = db.query(APIKey).filter(APIKey.user_id == current_user.id, APIKey.provider == provider_norm).first()
     if existing:
         existing.is_active = False
     api_key = APIKey(
         id=uuid.uuid4(),
         user_id=current_user.id,
-        provider=data.provider,
+        provider=provider_norm,
         encrypted_key=encrypt_key(data.api_key),
         is_active=True,
     )
     db.add(api_key)
     db.commit()
-    return GenericMessageResponse(message=f"{data.provider} API key saved successfully", provider=data.provider)
+    return GenericMessageResponse(message=f"{provider_norm} API key saved successfully", provider=provider_norm)
 
 @router.get("/api-keys", response_model=List[APIKeyItem])
 def list_api_keys(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
